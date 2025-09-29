@@ -15,7 +15,7 @@ class MyClass {
 };
 
 int main() {
-    ArenaAllocator allocator = ArenaAllocator(sizeof(int) * 60, "allocator");
+    mem::ArenaAllocator allocator = mem::ArenaAllocator(sizeof(int) * 60, "allocator");
     std::array<int*, 3> array = std::array<int*, 3>();
     for (int i = 0; i < array.size(); i++) {
         array[i] = reinterpret_cast<int*>(allocator.____RawAlloc(sizeof(int)));

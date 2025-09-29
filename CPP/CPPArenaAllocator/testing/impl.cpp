@@ -2,7 +2,7 @@
 #include "../ArenaAllocator.h"
 
 /*
-void* operator new(decltype(sizeof(nullptr)) size) {
+void* operator new(decltype(sizeof(1)) size) {
     assert(false);
 }
 */
