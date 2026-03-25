@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <cstdint>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -8,29 +9,98 @@ static size_t page_size = sysconf(_SC_PAGE_SIZE);
 #define GET_NEW_PAGE(amount) mmap(nullptr, page_size * amount, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0) 
 #define DEALLOCATE_PAGE(ptr, amount) munmap(ptr, page_size * amount);
 
+struct PageHeader {
+    uint32_t MagicNumber;
+    union {
+        uint32_t PageAmount;
+        uint32_t AmountOfAllocations;
+    };
+};
+
+// Little-endian 'LOBJ'
+#define LARGE_OBJECT_MAGIC_NUMBER (uint32_t)(('J'<<24)+('B'<<16)+('O'<<8)+'L')
+
+
+
+inline static void* __attribute__((always_inline)) mallocimpl(size_t size, size_t Alignment) {
+    void* result;
+
+    if (true) { // For large objects(temp for always)
+        size_t offset = std::max(sizeof(PageHeader), Alignment);
+        
+        int PageAmount = (size + offset) / page_size;
+        if (size % page_size) PageAmount++;
+        result = GET_NEW_PAGE(PageAmount);
+
+        PageHeader* header = reinterpret_cast<PageHeader*>(result);
+        header->MagicNumber = LARGE_OBJECT_MAGIC_NUMBER;
+        header->PageAmount = PageAmount;
+
+        result = reinterpret_cast<void*>((char*)result + offset);
+
+        return result;
+    }
+}
+
+inline static void __attribute__((always_inline)) freeimpl(void* ptr) {
+    PageHeader* PagePtr = (PageHeader*)((intptr_t)ptr & ~(page_size - 1));
+    if (PagePtr->MagicNumber == LARGE_OBJECT_MAGIC_NUMBER){
+        DEALLOCATE_PAGE(ptr, PagePtr->PageAmount);
+        return;
+    }
+}
+
+
+
+
+
+
+
 void* operator new(size_t size) {
-    return GET_NEW_PAGE(1);
+    return mallocimpl(size, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
 }
 
 void* operator new[](size_t size) {
-    return GET_NEW_PAGE(1);
+    return mallocimpl(size, __STDCPP_DEFAULT_NEW_ALIGNMENT__);
+}
+
+void* operator new(size_t size, std::align_val_t Alignment) {
+    return mallocimpl(size, (size_t)Alignment);
+}
+
+void* operator new[](size_t size, std::align_val_t Alignment) {
+    return mallocimpl(size, (size_t)Alignment);
 }
 
 
-void operator delete(void* ptr) {
-    std::cout << "dealloc" << std::endl;
-    DEALLOCATE_PAGE(ptr, page_size);
+void operator delete(void* ptr) noexcept {
+    freeimpl(ptr);
 }
 
-void operator delete[](void* ptr) {
-    DEALLOCATE_PAGE(ptr, page_size);
+void operator delete[](void* ptr) noexcept {
+    freeimpl(ptr);
 }
 
-void operator delete(void* ptr, size_t) {
-    std::cout << "dealloc_s" << std::endl;
-    DEALLOCATE_PAGE(ptr, 1);
+void operator delete(void* ptr, size_t) noexcept {
+    freeimpl(ptr);
 }
 
-void operator delete[](void* ptr, size_t) {
-    DEALLOCATE_PAGE(ptr, 1);
+void operator delete[](void* ptr, size_t) noexcept {
+    freeimpl(ptr);
+}
+
+void operator delete(void* ptr, size_t, std::align_val_t) noexcept {
+    freeimpl(ptr);
+}
+
+void operator delete[](void* ptr, size_t, std::align_val_t) noexcept {
+    freeimpl(ptr);
+}
+
+void operator delete(void* ptr, std::align_val_t) noexcept {
+    freeimpl(ptr);
+}
+
+void operator delete[](void* ptr, std::align_val_t) noexcept {
+    freeimpl(ptr);
 }

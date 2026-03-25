@@ -2,7 +2,7 @@
 #include <array>
 #include <memory>
 
-class MyClass {
+class alignas(32) MyClass {
     public:
     int thing = 1;
     /*
