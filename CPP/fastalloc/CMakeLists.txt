@@ -9,6 +9,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 	
 add_executable(fastalloctest
 	testing/test.cpp
-	testing/impl.cpp
+	fastalloc.cpp
 	)
 
