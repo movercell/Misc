@@ -1,3 +1,0 @@
-/mnt/70c84c8c-7597-4ceb-9efb-730b1ec2c6dc/projects/Misc/CPP/CPPArenaAllocator/build/CMakeFiles/cpparenaallocatortest.dir
-/mnt/70c84c8c-7597-4ceb-9efb-730b1ec2c6dc/projects/Misc/CPP/CPPArenaAllocator/build/CMakeFiles/edit_cache.dir
-/mnt/70c84c8c-7597-4ceb-9efb-730b1ec2c6dc/projects/Misc/CPP/CPPArenaAllocator/build/CMakeFiles/rebuild_cache.dir
