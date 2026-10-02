@@ -6,6 +6,8 @@
 
 namespace mem {
 
+    constexpr size_t ARENAALLOCATOR_MAXIMUM_ALIGNMENT = 32;
+
     class ArenaAllocator {
 
         class ObjectDestructor {
@@ -24,34 +26,38 @@ namespace mem {
             }
         };
 
-        void* RawAlloc(uint Size) {
-            int temp = currentPtr;
-            currentPtr += Size;
-            assert(currentPtr > temp);
+        void* RawAlloc(size_t Size, size_t Alignment) {
+            currentPtr -= Size;
+            currentPtr &= ~(Alignment - 1);
+
+            // Because currentPtr will underflow if not enough memory.
             if (currentPtr > size) {
                 std::cerr << "An arena allocator with the tag of \"" + tag + "\" has ran out of memory!" << std::endl;
-                assert(currentPtr <= size);
+                assert(false);
             }
-            return data + temp;
+
+            return data + currentPtr;
         }
 
 
-        uint size;
+        size_t size;
         std::string tag;
         std::byte* data;
-        int currentPtr = 0;
+        size_t currentPtr = size; // Because grows downwards.
         ObjectDestructor* lastDestructor = nullptr;
         
     public:
-        ArenaAllocator(int Size, std::string Tag = "This arena was not given a tag.") : tag(Tag), size(Size), data(new std::byte[Size]) {}
-        ~ArenaAllocator() { Clear(); }
+        ArenaAllocator(size_t Size, std::string Tag = "This arena was not given a tag.") : tag(Tag), size(Size), data(new (std::align_val_t(ARENAALLOCATOR_MAXIMUM_ALIGNMENT)) std::byte[Size]) {}
+        ~ArenaAllocator() { Clear(); delete data; }
 
         template<typename T, typename... Arguments>
         T* New(Arguments... Args) {
-            T* obj = std::construct_at(reinterpret_cast<T*>(RawAlloc(sizeof(T))), std::forward<Arguments>(Args)...);
+            static_assert(alignof(T) <= ARENAALLOCATOR_MAXIMUM_ALIGNMENT, "Exceeded the maximum alignment of ArenaAllocator!(Go change ARENAALLOCATOR_MAXIMUM_ALIGNMENT if you really need this.)");
+
+            T* obj = std::construct_at(reinterpret_cast<T*>(RawAlloc(sizeof(T), alignof(T))), std::forward<Arguments>(Args)...);
 
             if constexpr (!std::is_trivially_destructible_v<T>) {
-                lastDestructor = std::construct_at(reinterpret_cast<ObjectDestructor*>(RawAlloc(sizeof(ObjectDestructor))),
+                lastDestructor = std::construct_at(reinterpret_cast<ObjectDestructor*>(RawAlloc(sizeof(ObjectDestructor), alignof(ObjectDestructor))),
                                         reinterpret_cast<void*>(obj),
                                         lastDestructor,
                                         [](void* object) { reinterpret_cast<T*>(object)->~T(); });
@@ -62,8 +68,8 @@ namespace mem {
         void Clear() {
             if (lastDestructor)
                 lastDestructor->Destruct();
-        
-            delete data;
+    
+            currentPtr = size;
         }
 
     };

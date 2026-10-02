@@ -2,7 +2,7 @@
 #include "../ArenaAllocator.h"
 #include <array>
 
-class MyClass {
+class alignas(32) MyClass {
     public:
     int thing = 1;
     
@@ -15,7 +15,7 @@ class MyClass {
 };
 
 int main() {
-    mem::ArenaAllocator allocator = mem::ArenaAllocator(sizeof(int) * 60, "allocator");
+    mem::ArenaAllocator allocator = mem::ArenaAllocator(512, "allocator");
     std::array<int*, 3> array = std::array<int*, 3>();
     for (int i = 0; i < array.size(); i++) {
         array[i] = allocator.New<int>();
