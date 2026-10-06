@@ -13,11 +13,11 @@ namespace mem {
 
         class ObjectDestructor {
             void* Object = nullptr;
-            std::function<void(void*)> Destruction;
+            void (*Destruction)(void* object) = nullptr;
             ObjectDestructor* Next = nullptr;
 
         public:
-            ObjectDestructor(void* object, ObjectDestructor* next, std::function<void(void*)> destruction) : Object(object), Next(next), Destruction(destruction) {};
+            ObjectDestructor(void* object, ObjectDestructor* next, void (*destruction)(void* object)) : Object(object), Next(next), Destruction(destruction) {};
             void Destruct() {
                 Destruction(Object);
 
@@ -99,6 +99,8 @@ namespace mem {
             return result;
         }
         void Clear() {
+            static_assert(std::is_trivially_destructible_v<ObjectDestructor>);
+
             if (lastDestructor)
                 lastDestructor->Destruct();
     
