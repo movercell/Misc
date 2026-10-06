@@ -3,6 +3,7 @@
 #include <type_traits>
 #include <functional>
 #include <iostream>
+#include <span>
 
 namespace mem {
 
@@ -26,24 +27,32 @@ namespace mem {
             }
         };
 
+        template<bool Align = true>
         void* RawAlloc(size_t Size, size_t Alignment) {
-            currentPtr -= Size;
-            currentPtr &= ~(Alignment - 1);
+            if constexpr (Align)
+                currentPtr = (currentPtr + (Alignment - 1)) & ~(Alignment - 1);
+            
+            size_t result = currentPtr;
+            currentPtr += Size;
 
-            // Because currentPtr will underflow if not enough memory.
-            if (currentPtr > size) {
+            if (currentPtr >= size) {
                 std::cerr << "An arena allocator with the tag of \"" + tag + "\" has ran out of memory!" << std::endl;
                 assert(false);
             }
 
-            return data + currentPtr;
+            return data + result;
+        }
+
+        template<typename T>
+        consteval static void align_assert() {
+            static_assert(alignof(T) <= ARENAALLOCATOR_MAXIMUM_ALIGNMENT, "Exceeded the maximum alignment of ArenaAllocator!(Go change ARENAALLOCATOR_MAXIMUM_ALIGNMENT if you really need this.)");
         }
 
 
         size_t size;
         std::string tag;
         std::byte* data;
-        size_t currentPtr = size; // Because grows downwards.
+        size_t currentPtr = 0;
         ObjectDestructor* lastDestructor = nullptr;
         
     public:
@@ -52,7 +61,7 @@ namespace mem {
 
         template<typename T, typename... Arguments>
         T* New(Arguments... Args) {
-            static_assert(alignof(T) <= ARENAALLOCATOR_MAXIMUM_ALIGNMENT, "Exceeded the maximum alignment of ArenaAllocator!(Go change ARENAALLOCATOR_MAXIMUM_ALIGNMENT if you really need this.)");
+            align_assert<T>();
 
             T* obj = std::construct_at(reinterpret_cast<T*>(RawAlloc(sizeof(T), alignof(T))), std::forward<Arguments>(Args)...);
 
@@ -65,11 +74,39 @@ namespace mem {
 
             return obj;
         }
+        template<typename T, typename... Arguments>
+        T* NewArray(unsigned int Count, Arguments... Args) {
+            align_assert<T>();
+            if (Count == 0) return nullptr;
+
+            // Do the first object manually because it's more convenient this way.
+            T* result = std::construct_at(reinterpret_cast<T*>(RawAlloc(sizeof(T), alignof(T))), std::forward<Arguments>(Args)...);
+
+            for (unsigned int i = 1; i < Count; i++) {
+                // Any objects past the first one do not need alignment.
+                T* obj = std::construct_at(reinterpret_cast<T*>(RawAlloc<false>(sizeof(T), 0)), std::forward<Arguments>(Args)...);
+            }
+
+            if constexpr (!std::is_trivially_destructible_v<T>) {
+                for (unsigned int i = 0; i < Count; i++) {
+                    lastDestructor = std::construct_at(reinterpret_cast<ObjectDestructor*>(RawAlloc(sizeof(ObjectDestructor), alignof(ObjectDestructor))),
+                                            reinterpret_cast<void*>(&result[i]),
+                                            lastDestructor,
+                                            [](void* object) { reinterpret_cast<T*>(object)->~T(); });
+                }
+            }
+
+            return result;
+        }
         void Clear() {
             if (lastDestructor)
                 lastDestructor->Destruct();
     
-            currentPtr = size;
+            currentPtr = 0;
+        }
+
+        std::span<std::byte> GetBuffer() {
+            return {data, currentPtr};
         }
 
     };

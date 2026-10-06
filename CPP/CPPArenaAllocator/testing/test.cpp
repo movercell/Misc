@@ -2,7 +2,7 @@
 #include "../ArenaAllocator.h"
 #include <array>
 
-class alignas(32) MyClass {
+class alignas(8) MyClass {
     public:
     int thing = 1;
     
@@ -10,7 +10,7 @@ class alignas(32) MyClass {
         thing = a;
     }
     ~MyClass() {
-        std::cout << "destructing" << std::endl;
+        std::cout << "destructing " << thing << std::endl;
     }
 };
 
@@ -29,6 +29,8 @@ int main() {
     MyClass* hia = allocator.New<MyClass>(3);
     MyClass* hia2 = allocator.New<MyClass>(7);
     MyClass* hia3 = allocator.New<MyClass>(255);
+
+    MyClass* hiaaaaa = allocator.NewArray<MyClass>(4, 55);
 
     std::cout << "hi" << std::endl;
 }
