@@ -13,13 +13,14 @@ namespace mem {
 
         class ObjectDestructor {
             void* Object = nullptr;
-            void (*Destruction)(void* object) = nullptr;
             ObjectDestructor* Next = nullptr;
+            size_t Count = 0;
+            void (*Destruction)(void* object, size_t count) = nullptr;
 
         public:
-            ObjectDestructor(void* object, ObjectDestructor* next, void (*destruction)(void* object)) : Object(object), Next(next), Destruction(destruction) {};
+            ObjectDestructor(void* object, ObjectDestructor* next, size_t count, void (*destruction)(void* object, size_t count)) : Object(object), Next(next), Count(count), Destruction(destruction) {};
             void Destruct() {
-                Destruction(Object);
+                Destruction(Object, Count);
 
                 if (Next) {
                     Next->Destruct();
@@ -57,6 +58,7 @@ namespace mem {
         
     public:
         ArenaAllocator(size_t Size, std::string Tag = "This arena was not given a tag.") : tag(Tag), size(Size), data(new (std::align_val_t(ARENAALLOCATOR_MAXIMUM_ALIGNMENT)) std::byte[Size]) {}
+        ArenaAllocator(ArenaAllocator& other) = delete;
         ~ArenaAllocator() { Clear(); delete data; }
 
         template<typename T, typename... Arguments>
@@ -65,11 +67,13 @@ namespace mem {
 
             T* obj = std::construct_at(reinterpret_cast<T*>(RawAlloc(sizeof(T), alignof(T))), std::forward<Arguments>(Args)...);
 
+            // Handle destruction in case of the object not being trivially destructible.
             if constexpr (!std::is_trivially_destructible_v<T>) {
                 lastDestructor = std::construct_at(reinterpret_cast<ObjectDestructor*>(RawAlloc(sizeof(ObjectDestructor), alignof(ObjectDestructor))),
                                         reinterpret_cast<void*>(obj),
                                         lastDestructor,
-                                        [](void* object) { reinterpret_cast<T*>(object)->~T(); });
+                                        -1, // Not applicable.
+                                        [](void* object, size_t count) { reinterpret_cast<T*>(object)->~T(); });
             }
 
             return obj;
@@ -79,21 +83,21 @@ namespace mem {
             align_assert<T>();
             if (Count == 0) return nullptr;
 
-            // Do the first object manually because it's more convenient this way.
-            T* result = std::construct_at(reinterpret_cast<T*>(RawAlloc(sizeof(T), alignof(T))), std::forward<Arguments>(Args)...);
+            // Allocate the memory + do the first object manually because it's more convenient this way.
+            T* result = std::construct_at(reinterpret_cast<T*>(RawAlloc(sizeof(T) * Count, alignof(T))), std::forward<Arguments>(Args)...);
 
+            // Construct all the remaining objects.
             for (unsigned int i = 1; i < Count; i++) {
-                // Any objects past the first one do not need alignment.
-                T* obj = std::construct_at(reinterpret_cast<T*>(RawAlloc<false>(sizeof(T), 0)), std::forward<Arguments>(Args)...);
+                std::construct_at(&result[i], std::forward<Arguments>(Args)...);
             }
 
+            // Handle destruction in case of the object not being trivially destructible.
             if constexpr (!std::is_trivially_destructible_v<T>) {
-                for (unsigned int i = 0; i < Count; i++) {
-                    lastDestructor = std::construct_at(reinterpret_cast<ObjectDestructor*>(RawAlloc(sizeof(ObjectDestructor), alignof(ObjectDestructor))),
-                                            reinterpret_cast<void*>(&result[i]),
-                                            lastDestructor,
-                                            [](void* object) { reinterpret_cast<T*>(object)->~T(); });
-                }
+                lastDestructor = std::construct_at(reinterpret_cast<ObjectDestructor*>(RawAlloc(sizeof(ObjectDestructor), alignof(ObjectDestructor))),
+                                        reinterpret_cast<void*>(result),
+                                        lastDestructor,
+                                        Count,
+                                        [](void* object, size_t count) { for (size_t i = 0; i < count; i++) reinterpret_cast<T*>(object)[i].~T(); });
             }
 
             return result;
