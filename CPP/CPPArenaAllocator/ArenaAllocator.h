@@ -1,3 +1,7 @@
+// CPPArenaAllocator by The Mover Cell.
+
+#pragma once
+
 #include <string>
 #include <cassert>
 #include <type_traits>

@@ -1,5 +1,7 @@
 // WGPUWriteStager by The Mover Cell.
 
+// Requires a WGPUWRITESTAGER_IMPL file.
+
 #pragma once
 
 #include <webgpu/webgpu.h>
