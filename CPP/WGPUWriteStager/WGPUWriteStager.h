@@ -110,6 +110,8 @@ WGPUWriteStager::Buffer* WGPUWriteStager::GetBuffer(size_t Amount) {
 }
 std::byte* WGPUWriteStager::Stage(WGPUBuffer Dst, size_t Size, size_t Offset) {
     WGPUWRITESTAGER_ASSERT
+    assert(!(Size % 4) && "Size must be a multiple of 4!");
+    
     wgpuBufferAddRef(Dst);
 
     auto* buf = GetBuffer(Size);
