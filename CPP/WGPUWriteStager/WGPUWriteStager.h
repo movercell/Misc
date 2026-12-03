@@ -47,6 +47,11 @@ public:
     void Init(WGPUDevice Device);
     // Stages a write.
     std::byte* Stage(WGPUBuffer Dst, size_t Size, size_t Offset = 0);
+    // Stages a write(Immediate);
+    template<typename T>
+    void Stage(WGPUBuffer Dst, T& Obj, size_t Offset = 0) {
+        std::memcpy(Stage(Dst, sizeof(T), Offset), &Obj, sizeof(T));
+    }
     // Submits all writes into a comamnd buffer.
     void Submit(WGPUCommandEncoder CommandEncoder);
     // Re-maps the submitted buffers, must be ran after the command buffer is submitted.
