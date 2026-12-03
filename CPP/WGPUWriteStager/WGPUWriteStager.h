@@ -6,6 +6,7 @@
 
 #include <webgpu/webgpu.h>
 #include <vector>
+#include <cstring>
 
 // Used as a way to stage buffer writes.
 class WGPUWriteStager {
