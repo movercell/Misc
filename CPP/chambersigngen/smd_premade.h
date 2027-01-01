@@ -2,6 +2,7 @@
 
 #include <string_view>
 #include <array>
+#include <format>
 
 std::string_view smd_header = 
 R"(version 1
@@ -15,6 +16,29 @@ end
 triangles)";
 
 std::string_view smd_end = "end";
+
+struct smd_vertex {
+    std::array<float, 3> Position;
+    std::array<float, 3> Normal;
+    std::array<float, 2> UV;
+
+    void stream(std::ostream& out) const {
+        out << std::format("0 {} {} {} {} {} {} {} {} 1 0 1\n", Position[0], Position[1], Position[2], Normal[0], Normal[1], Normal[2], UV[0], UV[1]);
+    }
+};
+
+constexpr smd_vertex smd_bar[6] = {
+    { {0.0, -2.0, 0.0}, { 0.0, -1.0, 0.0}, {0.790890, 0.855799}},
+    { {3.8, -2.0, 0.0}, { 0.0, -1.0, 0.0}, {0.821924, 0.8557999}},
+    { {0.0, -2.0, 4.5}, { 0.0, -1.0, 0.0}, {0.790890, 0.997609}},
+
+    { {3.8, -2.0, 0.0}, { 0.0, -1.0, 0.0}, {0.821924, 0.855799}},
+    { {3.8, -2.0, 4.5}, { 0.0, -1.0, 0.0}, {0.821924, 0.997609}},
+    { {0.0, -2.0, 4.5}, { 0.0, -1.0, 0.0}, {0.790890, 0.997609}}
+};
+double smd_bar_width = 4;
+double smd_bar_U_width = 0.821924 - 0.790890;
+float smd_bar_positions[2] = {-28.0, -17.5};
 
 struct IconSmd {
     std::string_view t1;
@@ -114,8 +138,8 @@ R"(0  43.418320 -1.999995 -66.667824  0 -1 -0  0.666796 0.665855 1 0 1
     }
 };
 
-std::string_view smd_base_data = R"(
-newsignage_back02
+std::string_view smd_base_data =
+R"(newsignage_back02
 0  -26.627134 -2 -89.821877  0 -1 0  0.999900 0 1 0 1
 0  -5.477783 -1.999996 -89.821884  0 -1 -0  0.999900 0.585201 1 0 1
 0  -26.627134 -2 -83.779053  0 -1 -0  0.925108 0 1 0 1

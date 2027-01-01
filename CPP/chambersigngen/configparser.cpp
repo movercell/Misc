@@ -38,6 +38,14 @@ void parseconfig(Configuration& config, std::ifstream& in) {
             NEXTARG
 
             config.LinesPerBar = std::stoi(token);
+            if (config.LinesPerBar > 4) {
+                std::cout << "LinesPerBar must be no more than 4.";
+                std::exit(-1);
+            }
+            if (config.LinesPerBar < 0) {
+                std::cout << "LinesPerBar must be at least 1.";
+                std::exit(-1);
+            }
             continue;
         }
 
