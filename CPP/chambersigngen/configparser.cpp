@@ -1,10 +1,11 @@
 #include "main.h"
 #include <iostream>
 #include <sstream>
+#include <format>
 
 void eoferror() {
     std::cout << "Unexpected end of file!";
-    exit(-1);
+    std::exit(-1);
 }
 
 #define NEXTARG if (tokens.empty()) eoferror(); \
@@ -62,7 +63,12 @@ configfile parseconfig(std::ifstream& in) {
             NEXTARG
 
             SignInfo sign;
+            if (token.length() > 2) {
+                std::cout << "Sign length is more than 2 characters!";
+                std::exit(-1);
+            }
             sign.ChamberNum = std::stoi(token);
+            sign.ChamberNumStr = std::format("{:02}", sign.ChamberNum);
             NEXTARG
             while (token != "end") {
                 sign.LitIcons[std::stoi(token) - 1] = true;

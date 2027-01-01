@@ -7,7 +7,7 @@
 
 struct SignInfo {
     int ChamberNum = 0;
-    char ChamberNumStr[2] = {'0', '0'};
+    std::string ChamberNumStr = "00";
     std::array<bool, 10> LitIcons = []() constexpr -> auto {
         std::array<bool, 10> ret;
         for (bool& val : ret) val = false;
@@ -24,4 +24,4 @@ struct configfile {
 };
 
 configfile parseconfig(std::ifstream& in);
-void smd_make(SignInfo& info, std::ostream& out);
+void compilemodels(configfile& config);
