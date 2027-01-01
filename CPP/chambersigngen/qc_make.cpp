@@ -1,6 +1,6 @@
 #include "main.h"
 
-void qc_make(configfile& config, SignInfo& sign, std::ostream& out) {
+void qc_make(Configuration& config, SignInfo& sign, std::ostream& out) {
 
 out <<
 
@@ -29,7 +29,7 @@ $cbox 0 0 0 0 0 0
 $bbox -2.25 -48.25 -96.25 2.25 48.25 96.25
 $definebone "static_prop" "" 0 0 0 0 0 0 0 0 0 0 0 0
 $sequence "idle" {
-	"..\idle.smd"
+	"..\anim.smd"
 	fadein 0.2
 	fadeout 0.2
 	fps 30

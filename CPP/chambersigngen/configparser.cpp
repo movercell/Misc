@@ -1,7 +1,5 @@
 #include "main.h"
-#include <iostream>
 #include <sstream>
-#include <format>
 
 void eoferror() {
     std::cout << "Unexpected end of file!";
@@ -12,13 +10,11 @@ void eoferror() {
             token = std::move(tokens.at(0)); \
             tokens.erase(tokens.begin());
 
-configfile parseconfig(std::ifstream& in) {
+void parseconfig(Configuration& config, std::ifstream& in) {
     if (!in.is_open()) {
         std::cout << "Bad input!";
         exit(-1);
     }
-
-    configfile config;
 
     // Parse every token.
     std::vector<std::string> tokens;
@@ -63,12 +59,12 @@ configfile parseconfig(std::ifstream& in) {
             NEXTARG
 
             SignInfo sign;
-            if (token.length() > 2) {
-                std::cout << "Sign length is more than 2 characters!";
+            if (token.length() != 2) {
+                std::cout << "Sign length is not 2 characters!";
                 std::exit(-1);
             }
             sign.ChamberNum = std::stoi(token);
-            sign.ChamberNumStr = std::format("{:02}", sign.ChamberNum);
+            sign.ChamberNumStr = token;
             NEXTARG
             while (token != "end") {
                 sign.LitIcons[std::stoi(token) - 1] = true;
@@ -79,6 +75,4 @@ configfile parseconfig(std::ifstream& in) {
             continue;
         }
     }
-
-    return config;
 }

@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 #include <fstream>
+#include <filesystem>
+#include <iostream>
 
 struct SignInfo {
     int ChamberNum = 0;
@@ -15,7 +17,11 @@ struct SignInfo {
     }();
 };
 
-struct configfile {
+struct Configuration {
+    std::filesystem::path gamebinpath;
+    std::filesystem::path gamepath;
+    std::filesystem::path configpath;
+
     int LinesPerBar = 4;
     std::string OutPath = "props_animsigns_custom";
     std::string ModelPrefix = "signage_num";
@@ -23,6 +29,6 @@ struct configfile {
     std::vector<SignInfo> signs;
 };
 
-configfile parseconfig(std::ifstream& in);
-void qc_make(configfile& config, SignInfo& sign, std::ostream& out);
-void compilemodels(configfile& config);
+void parseconfig(Configuration& config, std::ifstream& in);
+void qc_make(Configuration& config, SignInfo& sign, std::ostream& out);
+void compilemodels(Configuration& config);

@@ -9,7 +9,7 @@
             "type": "cppdbg",
             "request": "launch",
             "program": "${workspaceFolder}/build/chambersigngen",
-            "args": [],
+            "args": ["${workspaceFolder}/build/export/tempconfig.cfg", "/mnt/70c84c8c-7597-4ceb-9efb-730b1ec2c6dc/SteamLibrary/steamapps/common/Portal/bin", "/mnt/70c84c8c-7597-4ceb-9efb-730b1ec2c6dc/SteamLibrary/steamapps/common/Portal/portal"],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}/build/export/",
             "environment": [],
