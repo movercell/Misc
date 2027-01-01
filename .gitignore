@@ -1,3 +1,4 @@
 CPP/CPPArenaAllocator/build/*
 CPP/CPPArenaAllocator_old/build/*
 CPP/fastalloc/build/*
+CPP/chambersigngen/build/*
