@@ -23,18 +23,24 @@ void compilemodels(configfile& config) {
     std::filesystem::create_directory(pathtoallfiles);
     
     {
+        // Create shared files.
         std::ofstream physfile = std::ofstream(pathtoallfiles/"phys.smd");
         physfile << smd_phys;
-        std::ofstream animfile = std::ofstream(pathtoallfiles/"anim.smd");
+        std::ofstream animfile = std::ofstream(pathtoallfiles/"idle.smd");
         animfile << smd_idle_anim;
     }
 
     for (auto& sign : config.signs) {
+        // Create and compile per-sign files.
         std::filesystem::path pathtosignfiles = pathtoallfiles/sign.ChamberNumStr;
         std::filesystem::create_directory(pathtosignfiles);
 
         std::ofstream smdfile = std::ofstream(pathtosignfiles/"sign.smd");
         smd_make(config, sign, smdfile);
+        smdfile.close();
+        std::ofstream qcfile = std::ofstream(pathtosignfiles/"sign.qc");
+        qc_make(config, sign, qcfile);
+        qcfile.close();
     }
 
     //std::filesystem::remove_all(pathtoallfiles);

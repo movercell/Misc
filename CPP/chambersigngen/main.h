@@ -17,11 +17,12 @@ struct SignInfo {
 
 struct configfile {
     int LinesPerBar = 4;
-    std::string OutPath = "props_animsigns_custom/";
+    std::string OutPath = "props_animsigns_custom";
     std::string ModelPrefix = "signage_num";
 
     std::vector<SignInfo> signs;
 };
 
 configfile parseconfig(std::ifstream& in);
+void qc_make(configfile& config, SignInfo& sign, std::ostream& out);
 void compilemodels(configfile& config);
