@@ -1,0 +1,7 @@
+LinesPerBar - The amount of lines that a chamber will use up the the progressbar.
+MaxChambers - The amount of chambers printed in the "/[]" section if the signs.(Can also be set to "native" to use the official "/19" graphic.)
+ModelPrefix - THe prefix that the models will be given
+OutPath - The path in which the models will be placed.
+
+Sign syntax:
+sign [Two-character number that will be the sign's identifier] ([1-10 an icon to activate]) end

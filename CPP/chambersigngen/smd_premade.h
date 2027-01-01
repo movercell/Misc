@@ -27,6 +27,7 @@ struct smd_vertex {
     }
 };
 
+// The visual progressbar on the sign.
 constexpr smd_vertex smd_bar[6] = {
     { {0.0, -2.0, 0.0}, { 0.0, -1.0, 0.0}, {0.790890, 0.855799}},
     { {3.8, -2.0, 0.0}, { 0.0, -1.0, 0.0}, {0.821924, 0.8557999}},
@@ -40,6 +41,7 @@ double smd_bar_width = 4;
 double smd_bar_U_width = 0.821924 - 0.790890;
 float smd_bar_positions[2] = {-28.0, -17.5};
 
+// All of the chamber signage icons.
 struct IconSmd {
     std::string_view t1;
     std::string_view t2;
@@ -138,6 +140,8 @@ R"(0  43.418320 -1.999995 -66.667824  0 -1 -0  0.666796 0.665855 1 0 1
     }
 };
 
+
+// The main body of the sign.
 std::string_view smd_base_data =
 R"(newsignage_back02
 0  -26.627134 -2 -89.821877  0 -1 0  0.999900 0 1 0 1

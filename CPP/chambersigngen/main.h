@@ -23,6 +23,7 @@ struct Configuration {
     std::filesystem::path configpath;
 
     int LinesPerBar = 4;
+    std::string MaxChambers = "native";
     std::string OutPath = "props_animsigns_custom";
     std::string ModelPrefix = "signage_num";
 

@@ -49,6 +49,17 @@ void parseconfig(Configuration& config, std::ifstream& in) {
             continue;
         }
 
+        if (token == "MaxChambers") {
+            NEXTARG
+
+            config.MaxChambers = token;
+            if (token != "native" && token.length() != 2) {
+                std::cout << "Sign length is not 2 characters!";
+                std::exit(-1);
+            }
+            continue;
+        }
+
         if (token == "OutPath") {
             NEXTARG
 

@@ -64,21 +64,22 @@ void compilemodels(Configuration& config) {
 #endif
 
 
-    // Find studiomdl.(Only a for statement so that it can break.)
-    for (;;) {
+    // Find studiomdl.
+    {
         auto path = config.gamebinpath/"studiomdl++.exe";
         if (std::filesystem::exists(path)) {
             studiomdlpath = path;
-            break;
+            goto studiomdlfound;
         }
         path = config.gamebinpath/"studiomdl.exe";
         if (std::filesystem::exists(path)) {
             studiomdlpath = path;
-            break;
+            goto studiomdlfound;
         }
-        std::cout << "No studiomdl found!";
+        std::cout << "No studiomdl(++) found!";
         std::exit(-1);
     }
+studiomdlfound:
 
     // Create shared files.
     {
