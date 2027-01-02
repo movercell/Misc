@@ -41,14 +41,61 @@ double smd_bar_width = 3.9;
 double smd_bar_U_width = smd_bar[1].UV[0] - smd_bar[0].UV[0];
 std::array<float, 2> smd_bar_position = {-28.0, -17.5};
 
-// All of the chamber signage icons.
-struct IconSmd {
-    std::string_view t1;
-    std::string_view t2;
+// Big number mesh.
+// The UVs are set as 0 and 1 because they are picked dynamically instead.
+std::array<smd_vertex, 6> smd_big_number = {
+    smd_vertex{ {-2.6, -2.0, 76.0}, {0.0, -1.0, 0.0}, {1.0, 1.0}},
+    smd_vertex{ {-26.4, -2.0, 76.0}, {0.0, -1.0, 0.0}, {0.0, 1.0}},
+    smd_vertex{ {-2.6, -2.0, 7.3}, {0.0, -1.0, 0.0}, {1.0, 0.0}},
+
+    smd_vertex{ {-26.4, -2.0, 76.0}, {0.0, -1.0, 0.0}, {0.0, 1.0}},
+    smd_vertex{ {-26.4, -2.0, 7.3}, {0.0, -1.0, 0.0}, {0.0, 0.0}},
+    smd_vertex{ {-2.6, -2.0, 7.3}, {0.0, -1.0, 0.0}, {1.0, 0.0}}
+};
+double smd_big_number_width = std::abs(smd_big_number[1].Position[0]) + 2.0f;
+// Zero and one have their own meshes.
+std::array<smd_vertex, 6> smd_big_number_zero = {
+    smd_vertex{ {-26.4, -2.0, 7.3}, {0.0, -1.0, 0.0}, {1.0, 0.0}},
+    smd_vertex{ {-2.6, -2.0, 7.3}, {0.0, -1.0, 0.0}, {1.0, 1.0}},
+    smd_vertex{ {-26.4, -2.0, 76.0}, {0.0, -1.0, 0.0}, {0.0, 0.0}},
+
+    smd_vertex{ {-2.6, -2.0, 7.3}, {0.0, -1.0, 0.0}, {1.0, 1.0}},
+    smd_vertex{ {-2.6, -2.0, 76.0}, {0.0, -1.0, 0.0}, {0.0, 1.0}},
+    smd_vertex{ {-26.4, -2.0, 76.0}, {0.0, -1.0, 0.0}, {0.0, 0.0}}
+};
+std::array<smd_vertex, 12> smd_big_number_one = {
+    smd_vertex{ {-26.4, -2.0, 31.7}, {0.0, -1.0, 0.0}, {0.714507, 0.579922}},
+    smd_vertex{ {-19.8, -2.0, 31.7}, {0.0, -1.0, 0.0}, {0.734420, 0.579922}},
+    smd_vertex{ {-26.4, -2.0, 76.0}, {0.0, -1.0, 0.0}, {0.714507, 0.848040}},
+
+    smd_vertex{ {-2.6, -2.0, 76.0}, {0.0, -1.0, 0.0}, {0.786855, 0.848040}},
+    smd_vertex{ {-26.4, -2.0, 76.0}, {0.0, -1.0, 0.0}, {0.714507, 0.848040}},
+    smd_vertex{ {-19.8, -2.0, 31.7}, {0.0, -1.0, 0.0}, {0.734420, 0.579922}},
+
+    smd_vertex{ {-2.6, -2.0, 76.0}, {0.0, -1.0, 0.0}, {0.786855, 0.848040}},
+    smd_vertex{ {-19.8, -2.0, 31.7}, {0.0, -1.0, 0.0}, {0.734420, 0.579922}},
+    smd_vertex{ {-2.6, -2.0, 7.3}, {0.0, -1.0, 0.0}, {0.786855, 0.432556}},
+
+    smd_vertex{ {-19.8, -2.0, 31.7}, {0.0, -1.0, 0.0}, {0.734420, 0.579922}},
+    smd_vertex{ {-19.8, -2.0, 7.3}, {0.0, -1.0, 0.0}, {0.734420, 0.432556}},
+    smd_vertex{ {-2.6, -2.0, 7.3}, {0.0, -1.0, 0.0}, {0.786855, 0.432556}}
+};
+// Big number UVs.(xmin, xmax, ymin, ymax)
+std::array<std::array<double, 4>, 10> smd_big_number_uvs {
+    std::array{0.520528, 0.728270, 0.430475, 0.575171},
+    std::array{0.0, 0.0, 0.0, 0.0}, // This one has a completely original mesh.
+    std::array{0.783765, 0.856113, 0.432556, 0.848040},
+    std::array{0.855164, 0.927512, 0.432556, 0.848040},
+    std::array{0.501083, 0.573431, 0.007641, 0.423124},
+    std::array{0.573429, 0.645777, 0.007641, 0.423124},
+    std::array{0.642160, 0.714508, 0.007641, 0.423124},
+    std::array{0.713603, 0.785951, 0.007641, 0.423124},
+    std::array{0.783237, 0.855585, 0.007641, 0.423124},
+    std::array{0.854681, 0.923775, 0.007641, 0.423124},
 };
 
 // Small number mesh.
-// The UVs are set as 0 and 1 because they are picked dynamically instead.
+// The UVs are ditto as per the big numbers.
 std::array<smd_vertex, 6> smd_small_number = {
     smd_vertex{ {0.0, -2.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0}},
     smd_vertex{ {2.9, -2.0, 0.0}, {0.0, -1.0, 0.0}, {1.0, 0.0}},
@@ -94,6 +141,12 @@ constexpr std::array<smd_vertex, 6> smd_native_maxchambers = {
     smd_vertex{ {6.3, -2.0, 0.0}, {0.0, -1.0, 0.0}, {0.748560, 0.910216}},
     smd_vertex{ {6.3, -2.0, 3.7}, {0.0, -1.0, 0.0}, {0.748560, 0.995337}},
     smd_vertex{ {0.0, -2.0, 3.7}, {0.0, -1.0, 0.0}, {0.674963, 0.99533}}
+};
+
+// All of the chamber signage icons.
+struct IconSmd {
+    std::string_view t1;
+    std::string_view t2;
 };
 
 constexpr std::array<IconSmd, 10> smd_icons = {

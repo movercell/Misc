@@ -1,8 +1,10 @@
+#include <span>
+#include <cassert>
 #include "smd_premade.h"
 #include "main.h"
 
 // Prints a generic quad, will print out a newline after itself so be careful.
-void smd_printquad(std::array<float, 2> offsets, const std::array<smd_vertex, 6>& vertices, std::string matertial,std::ostream& out) {
+void smd_printmesh(std::array<float, 2> offsets, std::span<const smd_vertex> vertices, std::string matertial,std::ostream& out) {
     auto streamvertex = [&out, vertices, offsets](int i) -> void {
         smd_vertex vert = vertices[i];
         vert.Position[0] += offsets[0];
@@ -10,15 +12,14 @@ void smd_printquad(std::array<float, 2> offsets, const std::array<smd_vertex, 6>
         
         vert.stream(out);
     };
+    assert((vertices.size() % 3) == 0 && "Mesh does not have a multiple of 3 of vertices!");
 
-    out << matertial << '\n';
-    streamvertex(0);
-    streamvertex(1);
-    streamvertex(2);
-    out << matertial << '\n';
-    streamvertex(3);
-    streamvertex(4);
-    streamvertex(5);
+    for (int tri = 0; tri < vertices.size(); tri += 3) {
+        out << matertial << '\n';
+        for (int vert = 0; vert < 3; vert++) {
+            streamvertex(tri + vert);
+        }
+    }
 }
 
 void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
@@ -72,7 +73,7 @@ void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
         std::array offset = smd_small_number_position;
         for (char character : small_number_string) {
             if (character == '/') {
-                smd_printquad(offset, smd_slash, "awe_total", out);
+                smd_printmesh(offset, smd_slash, "awe_total", out);
                 offset[0] += smd_slash_width;
                 continue;
             }
@@ -82,13 +83,33 @@ void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
                 vert.UV[0] = vert.UV[0] == 0.0f ? smd_small_number_uvs[num][0] : smd_small_number_uvs[num][1];
                 vert.UV[1] = vert.UV[1] == 0.0f ? smd_small_number_uvs[num][2] : smd_small_number_uvs[num][3];
             }
-            smd_printquad(offset, mesh, "newsignage_back02", out);
+            smd_printmesh(offset, mesh, "newsignage_back02", out);
             offset[0] += smd_small_number_width;
         }
 
-        // Max chamber count.
+        // Native max chamber count.
         if (config.MaxChambers == "native") {
-            smd_printquad(offset, smd_native_maxchambers, "awe_total", out);
+            smd_printmesh(offset, smd_native_maxchambers, "awe_total", out);
+        }
+    }
+
+    // Big numbers.
+    {
+        std::array<float, 2> offset = {0, 0};
+        for (char character : sign.ChamberNumStr) {
+            if (character == '1') {
+                smd_printmesh(offset, smd_big_number_one, "newsignage_back02", out);
+                offset[0] += smd_big_number_width;
+                continue;
+            }
+            int num = character - '0';
+            auto mesh = num ? smd_big_number : smd_big_number_zero;
+            for (auto& vert : mesh) {
+                vert.UV[0] = vert.UV[0] == 0.0f ? smd_big_number_uvs[num][0] : smd_big_number_uvs[num][1];
+                vert.UV[1] = vert.UV[1] == 0.0f ? smd_big_number_uvs[num][2] : smd_big_number_uvs[num][3];
+            }
+            smd_printmesh(offset, mesh, "newsignage_back02", out);
+            offset[0] += smd_big_number_width;
         }
     }
     
