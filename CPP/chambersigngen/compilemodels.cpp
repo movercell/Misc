@@ -3,7 +3,7 @@
 #include "smd_premade.h"
 #include "main.h"
 
-// Prints a generic quad, will print out a newline after itself so be careful.
+// Prints a generic mesh, will print out a newline after itself so be careful.
 void smd_printmesh(std::array<float, 2> offsets, std::span<const smd_vertex> vertices, std::string matertial,std::ostream& out) {
     auto streamvertex = [&out, vertices, offsets](int i) -> void {
         smd_vertex vert = vertices[i];
@@ -39,30 +39,17 @@ void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
     out << "\n";
     double barwidthratio = config.LinesPerBar / 4.0;
     for (int i = 0; i < sign.ChamberNum; i++) {
-        float offset = smd_bar_width * i * barwidthratio;
-
-        // Yes this duplicates smd_printquad, this just needed a tiny bit more functionality.
-        auto streamvertex = [&out, offset, barwidthratio](int i) -> void {
-            smd_vertex vert = smd_bar[i];
-            vert.Position[0] = (vert.Position[0] * barwidthratio) + offset + smd_bar_position[0];
-            vert.Position[2] += smd_bar_position[1];
+        std::array<float, 2> offset = { smd_bar_position[0] + float(smd_bar_width * i * barwidthratio), smd_bar_position[1] };
+        auto mesh = smd_bar;
+        for (auto& vert : mesh) {
+            vert.Position[0] *= barwidthratio;
 
             // Only need to move the UV of the right side of the bar.
             // (smd_bar[0] has the left side UV, that's why it's used.)
-            if (smd_bar[i].UV[0] > smd_bar[0].UV[0])
+            if (vert.UV[0] > smd_bar[0].UV[0])
                 vert.UV[0] = smd_bar[0].UV[0] + smd_bar_U_width * barwidthratio;
-            
-            vert.stream(out);
-        };
-
-        out << "newsignage_back01\n";
-        streamvertex(0);
-        streamvertex(1);
-        streamvertex(2);
-        out << "newsignage_back01\n";
-        streamvertex(3);
-        streamvertex(4);
-        streamvertex(5);
+        }
+        smd_printmesh(offset, mesh, "newsignage_back01", out);
     }
 
     // Small numbers.
@@ -189,5 +176,5 @@ studiomdl_found:
         std::system(command.c_str());
     }
 
-    //std::filesystem::remove_all(pathtoallfiles);
+    std::filesystem::remove_all(pathtoallfiles);
 }

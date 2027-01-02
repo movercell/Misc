@@ -93,6 +93,10 @@ void parseconfig(Configuration& config, std::ifstream& in) {
             sign.ChamberNumStr = token;
             NEXTARG
             while (token != "end") {
+                if (!isstringalphanum(token)) {
+                    std::cout << "Sign icon index is not valid!!";
+                    std::exit(-1);
+                }
                 sign.LitIcons[std::stoi(token) - 1] = true;
                 NEXTARG
             }
