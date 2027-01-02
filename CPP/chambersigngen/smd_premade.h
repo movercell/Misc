@@ -37,8 +37,8 @@ constexpr smd_vertex smd_bar[6] = {
     { {3.8, -2.0, 4.5}, { 0.0, -1.0, 0.0}, {0.821924, 0.997609}},
     { {0.0, -2.0, 4.5}, { 0.0, -1.0, 0.0}, {0.790890, 0.997609}}
 };
-double smd_bar_width = 4;
-double smd_bar_U_width = 0.821924 - 0.790890;
+double smd_bar_width = 3.9;
+double smd_bar_U_width = smd_bar[1].UV[0] - smd_bar[0].UV[0];
 float smd_bar_positions[2] = {-28.0, -17.5};
 
 // All of the chamber signage icons.
@@ -46,6 +46,22 @@ struct IconSmd {
     std::string_view t1;
     std::string_view t2;
 };
+
+// Small numbers.
+// TODO:
+// Slash to separate them.
+constexpr smd_vertex smd_slash[6] = {
+    { {1.7, -2.0, 0.0}, { 0.0, -1.0, 0.0}, {0.694854, 0.910216}},
+    { {0.0, -2.0, 3.7}, { 0.0, -1.0, 0.0}, {0.674963, 0.995337}},
+    { {0.0, -2.0, 0.0}, { 0.0, -1.0, 0.0}, {0.674963, 0.910216}},
+
+    { {1.7, -2.0, 0.0}, { 0.0, -1.0, 0.0}, {0.694854, 0.910216}},
+    { {1.7, -2.0, 3.7}, { 0.0, -1.0, 0.0}, {0.694854, 0.995337}},
+    { {0.0, -2.0, 3.7}, { 0.0, -1.0, 0.0}, {0.674963, 0.995337}},
+};
+float smd_slash_positions[2] = {-20.6, -11.8};
+// Native "/19" graphic.
+// TODO:
 
 IconSmd smd_icons[10] = {
     {  // Icon 1

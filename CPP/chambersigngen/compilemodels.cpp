@@ -1,6 +1,26 @@
 #include "smd_premade.h"
 #include "main.h"
 
+// Prints a generic quad, will print out a newline after itself so be careful.
+void smd_printquad(std::array<float, 2> offsets, const smd_vertex* vertices, std::string matertial,std::ostream& out) {
+    auto streamvertex = [&out, vertices, offsets](int i) -> void {
+        smd_vertex vert = vertices[i];
+        vert.Position[0] += offsets[0];
+        vert.Position[2] += offsets[1];
+        
+        vert.stream(out);
+    };
+
+    out << matertial << '\n';
+    streamvertex(0);
+    streamvertex(1);
+    streamvertex(2);
+    out << matertial << '\n';
+    streamvertex(3);
+    streamvertex(4);
+    streamvertex(5);
+}
+
 void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
     out << smd_header;
 
@@ -20,6 +40,7 @@ void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
     for (int i = 0; i < sign.ChamberNum; i++) {
         float offset = smd_bar_width * i * barwidthratio;
 
+        // Yes this duplicates smd_printquad, this just needed a tiny bit more functionality.
         auto streamvertex = [&out, offset, barwidthratio](int i) -> void {
             smd_vertex vert = smd_bar[i];
             vert.Position[0] = (vert.Position[0] * barwidthratio) + offset + smd_bar_positions[0];
@@ -41,6 +62,21 @@ void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
         streamvertex(3);
         streamvertex(4);
         streamvertex(5);
+    }
+
+    // Small numbers.
+    {
+        // TODO:
+
+        // Max chamber count.
+        if (config.MaxChambers == "native") {
+            // TODO: 
+            goto skip_custom_max_chambers;
+        }
+        smd_printquad({smd_slash_positions[0], smd_slash_positions[1]}, smd_slash, "awe_total", out);
+
+    skip_custom_max_chambers:
+        //out << '\n';
     }
     
     out << smd_base_data;
@@ -69,17 +105,17 @@ void compilemodels(Configuration& config) {
         auto path = config.gamebinpath/"studiomdl++.exe";
         if (std::filesystem::exists(path)) {
             studiomdlpath = path;
-            goto studiomdlfound;
+            goto studiomdl_found;
         }
         path = config.gamebinpath/"studiomdl.exe";
         if (std::filesystem::exists(path)) {
             studiomdlpath = path;
-            goto studiomdlfound;
+            goto studiomdl_found;
         }
         std::cout << "No studiomdl(++) found!";
         std::exit(-1);
     }
-studiomdlfound:
+studiomdl_found:
 
     // Create shared files.
     {
@@ -117,5 +153,5 @@ studiomdlfound:
         std::system(command.c_str());
     }
 
-    std::filesystem::remove_all(pathtoallfiles);
+    //std::filesystem::remove_all(pathtoallfiles);
 }

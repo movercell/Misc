@@ -6,6 +6,13 @@ void eoferror() {
     std::exit(-1);
 }
 
+static bool isstringalphanum(std::string& str) {
+    for (char c : str) {
+        if (!std::isalnum(c)) return false;
+    }
+    return true;
+}
+
 #define NEXTARG if (tokens.empty()) eoferror(); \
             token = std::move(tokens.at(0)); \
             tokens.erase(tokens.begin());
@@ -53,8 +60,8 @@ void parseconfig(Configuration& config, std::ifstream& in) {
             NEXTARG
 
             config.MaxChambers = token;
-            if (token != "native" && token.length() != 2) {
-                std::cout << "Sign length is not 2 characters!";
+            if (token != "native" && !isstringalphanum(token)) {
+                std::cout << "MaxChambers is not valid!";
                 std::exit(-1);
             }
             continue;
@@ -78,8 +85,8 @@ void parseconfig(Configuration& config, std::ifstream& in) {
             NEXTARG
 
             SignInfo sign;
-            if (token.length() != 2) {
-                std::cout << "Sign length is not 2 characters!";
+            if (!isstringalphanum(token)) {
+                std::cout << "Sign label is not valid!!";
                 std::exit(-1);
             }
             sign.ChamberNum = std::stoi(token);
