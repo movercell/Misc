@@ -43,8 +43,8 @@ void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
         // Yes this duplicates smd_printquad, this just needed a tiny bit more functionality.
         auto streamvertex = [&out, offset, barwidthratio](int i) -> void {
             smd_vertex vert = smd_bar[i];
-            vert.Position[0] = (vert.Position[0] * barwidthratio) + offset + smd_bar_positions[0];
-            vert.Position[2] += smd_bar_positions[1];
+            vert.Position[0] = (vert.Position[0] * barwidthratio) + offset + smd_bar_position[0];
+            vert.Position[2] += smd_bar_position[1];
 
             // Only need to move the UV of the right side of the bar.
             // (smd_bar[0] has the left side UV, that's why it's used.)
@@ -66,22 +66,37 @@ void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
 
     // Small numbers.
     {
-        // TODO:
+        std::string small_number_string = sign.ChamberNumStr;
+        if (config.MaxChambers != "native") small_number_string = std::format("{}/{}", small_number_string, config.MaxChambers);
+
+        std::array offset = smd_small_number_position;
+        for (char character : small_number_string) {
+            if (character == '/') {
+                smd_printquad(offset, smd_slash, "awe_total", out);
+                offset[0] += smd_slash_width;
+                continue;
+            }
+            int num = character - '0';
+            auto mesh = smd_small_number;
+            for (auto& vert : mesh) {
+                vert.UV[0] = vert.UV[0] == 0.0f ? smd_small_number_uvs[num][0] : smd_small_number_uvs[num][1];
+                vert.UV[1] = vert.UV[1] == 0.0f ? smd_small_number_uvs[num][2] : smd_small_number_uvs[num][3];
+            }
+            smd_printquad(offset, mesh, "newsignage_back02", out);
+            offset[0] += smd_small_number_width;
+        }
 
         // Max chamber count.
         if (config.MaxChambers == "native") {
-            smd_printquad(std::array{0.0f, 0.0f}, smd_native_maxchambers, "awe_total", out);
-            goto skip_custom_max_chambers;
+            smd_printquad(offset, smd_native_maxchambers, "awe_total", out);
         }
-        smd_printquad(std::array{0.0f, 0.0f}, smd_slash, "awe_total", out);
-
-        //out << '\n';
     }
-skip_custom_max_chambers:
     
     out << smd_base_data;
     out << smd_end;
 }
+
+
 
 #ifndef _WIN32
     #define FILEPATH "/tmp/chambersigngen/"

@@ -39,7 +39,7 @@ constexpr smd_vertex smd_bar[6] = {
 };
 double smd_bar_width = 3.9;
 double smd_bar_U_width = smd_bar[1].UV[0] - smd_bar[0].UV[0];
-std::array<float, 2> smd_bar_positions = {-28.0, -17.5};
+std::array<float, 2> smd_bar_position = {-28.0, -17.5};
 
 // All of the chamber signage icons.
 struct IconSmd {
@@ -47,8 +47,33 @@ struct IconSmd {
     std::string_view t2;
 };
 
-// Small numbers.
-// TODO:
+// Small number mesh.
+// The UVs are set as 0 and 1 because they are picked dynamically instead.
+std::array<smd_vertex, 6> smd_small_number = {
+    smd_vertex{ {0.0, -2.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0}},
+    smd_vertex{ {2.9, -2.0, 0.0}, {0.0, -1.0, 0.0}, {1.0, 0.0}},
+    smd_vertex{ {0.0, -2.0, 3.7}, {0.0, -1.0, 0.0}, {0.0, 1.0}},
+
+    smd_vertex{ {2.9, -2.0, 0.0}, {0.0, -1.0, 0.0}, {1.0, 0.0}},
+    smd_vertex{ {2.9, -2.0, 3.7}, {0.0, -1.0, 0.0}, {1.0, 1.0}},
+    smd_vertex{ {0.0, -2.0, 3.7}, {0.0, -1.0, 0.0}, {0.0, 1.0}}
+};
+std::array<float, 2> smd_small_number_position = {-26.4, -11.8};
+double smd_small_number_width = 2.9;
+// Small number UVs.(xmin, xmax, ymin, ymax)
+std::array<std::array<double, 4>, 10> smd_small_number_uvs {
+    std::array{0.937673, 0.969778, 0.913861, 0.998885},
+    std::array{0.967302, 0.999407, 0.913861, 0.998885},
+    std::array{0.937673, 0.969778, 0.831696, 0.916720},
+    std::array{0.967302, 0.999407, 0.831696, 0.916720},
+    std::array{0.937673, 0.969778, 0.749372, 0.834395},
+    std::array{0.967302, 0.999407, 0.749372, 0.834395},
+    std::array{0.937673, 0.969778, 0.667235, 0.752258},
+    std::array{0.967302, 0.999407, 0.667235, 0.752258},
+    std::array{0.937673, 0.969778, 0.583776, 0.668799},
+    std::array{0.967302, 0.999407, 0.583776, 0.668799}
+};
+
 // Slash to separate them.
 constexpr std::array<smd_vertex, 6> smd_slash = {
     smd_vertex{ {1.7, -2.0, 0.0}, {0.0, -1.0, 0.0}, {0.694854, 0.910216}},
