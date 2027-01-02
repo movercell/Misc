@@ -2,7 +2,7 @@
 #include "main.h"
 
 // Prints a generic quad, will print out a newline after itself so be careful.
-void smd_printquad(std::array<float, 2> offsets, const smd_vertex* vertices, std::string matertial,std::ostream& out) {
+void smd_printquad(std::array<float, 2> offsets, const std::array<smd_vertex, 6>& vertices, std::string matertial,std::ostream& out) {
     auto streamvertex = [&out, vertices, offsets](int i) -> void {
         smd_vertex vert = vertices[i];
         vert.Position[0] += offsets[0];
@@ -70,14 +70,14 @@ void smd_make(Configuration& config, SignInfo& sign, std::ostream& out) {
 
         // Max chamber count.
         if (config.MaxChambers == "native") {
-            // TODO: 
+            smd_printquad(std::array{0.0f, 0.0f}, smd_native_maxchambers, "awe_total", out);
             goto skip_custom_max_chambers;
         }
-        smd_printquad({smd_slash_positions[0], smd_slash_positions[1]}, smd_slash, "awe_total", out);
+        smd_printquad(std::array{0.0f, 0.0f}, smd_slash, "awe_total", out);
 
-    skip_custom_max_chambers:
         //out << '\n';
     }
+skip_custom_max_chambers:
     
     out << smd_base_data;
     out << smd_end;
